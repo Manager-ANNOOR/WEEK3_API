@@ -12,9 +12,27 @@ app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
 
+// GET a single Item
+app.get('/todos/:id', (req, res) => {
+  const id = Number(req.params.id); // params are always strings
+  const todo = todos.find(t => t.id === id);
+
+  if (!todo) {
+    return res.status(404).json({ message: 'Todo not found' });
+  }
+
+  res.status(200).json(todo);
+});
+
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  const { task } = req.body || {};
+
+  if (typeof task !== 'string' || task.trim() === '') {
+    return res.status(400).json({ message: 'The "task" field is required' });
+  }
+
+  const newTodo = { ...req.body, id: todos.length + 1 }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
 });
